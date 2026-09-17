@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        app: [quantum_music, quantum_gravity/frontend, path_visualizer/frontend]
+        app: [quantum_gravity/frontend, path_visualizer/frontend]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

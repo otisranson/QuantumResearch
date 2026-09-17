@@ -13,10 +13,12 @@ building, simulating, and running quantum circuits.
 
 > `quantum_prime_gaps/` and `quantum_evolve/` outgrew this repo's proof-of-concept scope and moved
 > to their own project, with full git history: [otisranson/quantum-prime-gaps](https://github.com/otisranson/quantum-prime-gaps).
+>
+> `quantum_music/` outgrew this repo's proof-of-concept scope too and moved to its own project,
+> with full git history: [otisranson/QuantumMusic](https://github.com/otisranson/QuantumMusic).
 
 ## Contents
 
-- ⭐ [`quantum_music/`](#quantum_music) — a playable piano that builds a quantum circuit as you play
 - [`quantum_encrypt.py`](#quantum_encryptpy) — quantum random number generator one-time pad
 - [`quantum_morse/quantum_morse.py`](#quantum_morsequantum_morsepy) — Morse code over qubits
 - [`quantum_radio/`](#quantum_radio) — sparse listening circuit swept across qubit counts, rendered
@@ -28,8 +30,8 @@ building, simulating, and running quantum circuits.
 
 - **Python 3.10+** — for `quantum_encrypt.py`, `quantum_morse/`, `quantum_radio/`, and the
   backends of `quantum_gravity/` and `path_visualizer/`.
-- **Node.js 18+ with npm** — needed for `quantum_music/` and the frontends of `quantum_gravity/`
-  and `path_visualizer/`; the plain Python scripts don't touch it.
+- **Node.js 18+ with npm** — needed for the frontends of `quantum_gravity/` and `path_visualizer/`;
+  the plain Python scripts don't touch it.
 
 ## Setup
 
@@ -48,7 +50,7 @@ first run, as described in their sections below.
 ## Linting
 
 [`ruff`](https://docs.astral.sh/ruff/) covers every Python file in the repo from one config
-(`pyproject.toml`); each of the three React apps (`quantum_music/`, `quantum_gravity/frontend/`,
+(`pyproject.toml`); each of the two React apps (`quantum_gravity/frontend/`,
 `path_visualizer/frontend/`) has its own ESLint flat config, since they're independent npm
 projects with no shared workspace:
 
@@ -56,55 +58,10 @@ projects with no shared workspace:
 ./.venv/bin/pip install -r requirements-dev.txt
 ./.venv/bin/ruff check .
 
-cd quantum_music && npm run lint        # and the same in quantum_gravity/frontend, path_visualizer/frontend
+cd quantum_gravity/frontend && npm run lint        # and the same in path_visualizer/frontend
 ```
 
 `.github/workflows/lint.yml` runs both on every push and pull request.
-
-## `quantum_music/`
-
-**[▶ Try it live](https://otisranson.github.io/QuantumResearch/)** -- runs entirely client-side
-(React + Web Audio API, no backend), so the GitHub Pages deploy is the real thing, not a demo.
-The GIF below is a preview for anyone who can't click through.
-
-<img src="quantum_music/screenshots/screenshot.gif" alt="Quantum Music: playing back the Fur Elise excerpt, gates landing live on the circuit diagram" width="640">
-
-A playable piano keyboard, one octave, where each of the twelve keys is bound to a quantum gate
-instead of just a note. Press a key and two things happen at once: an audible sine-wave tone
-plays (standard C4–B4 piano frequencies via the Web Audio API), and its gate shows up on a live
-circuit diagram over a two-qubit register, `q0` and `q1`. White keys carry the classic gate set —
-`H X Y Z S T CNOT`; black keys carry rotations and a second entangling pair — `Rx Ry Rz CZ SWAP`.
-Single-qubit gates land on `q0` (except `Rz`, which targets `q1`, so both wires get some traffic),
-and `CNOT` / `CZ` / `SWAP` span both.
-
-There are two modes. **Freeplay** is instant gratification — every keypress plays its tone and
-pops up an info card for that one gate (symbol, name, description, target qubit), with nothing
-accumulating. **Record** turns the piano into a composer: press Record, and every key you play is
-both heard and appended to the circuit diagram, gate after gate in standard circuit notation
-(control dots, `⊕` targets, `×` swaps) rendered live in SVG; press End to lock the finished
-circuit in place. A gear-icon Settings panel lets you remap any of the twelve keys to any keyboard
-key, in case the default `A S D F G H J` / `W E T Y U` layout doesn't fit your hands.
-
-**♪ Play Für Elise** turns the piano into a music box: a hardcoded, ~20-second excerpt of the
-opening theme from Beethoven's "Für Elise" (public domain) plays itself back through the exact
-same Record pipeline a human would use — keys highlight and sound in sequence, gates land on the
-circuit diagram, and the diagram auto-scrolls to keep the newest one in view. Since the keyboard
-is a single fixed octave, every note collapses to its pitch class regardless of which octave it's
-actually in in the real piece, which is why the melody sounds *slightly* off despite being
-faithful note-for-note — an inherent trade-off of mapping a whole piece onto twelve gates rather
-than a limitation of the transcription itself. Manual keyboard/mouse input is disabled while it
-plays; ■ Stop cancels partway through and hands control back.
-
-No backend, no external UI libraries — just React, Tailwind, and the Web Audio API.
-
-```bash
-cd quantum_music
-npm install
-npm run dev
-```
-
-Then open the URL Vite prints (typically http://localhost:5173) and start playing — either by
-clicking keys or by typing on the keyboard mapping shown in the corner of each key.
 
 ## `quantum_encrypt.py`
 
