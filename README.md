@@ -16,6 +16,9 @@ building, simulating, and running quantum circuits.
 >
 > `quantum_music/` outgrew this repo's proof-of-concept scope too and moved to its own project,
 > with full git history: [otisranson/QuantumMusic](https://github.com/otisranson/QuantumMusic).
+>
+> `quantum_gravity/` moved to its own project too, with full git history:
+> [otisranson/QuantumGravity](https://github.com/otisranson/QuantumGravity).
 
 ## Contents
 
@@ -23,14 +26,13 @@ building, simulating, and running quantum circuits.
 - [`quantum_morse/quantum_morse.py`](#quantum_morsequantum_morsepy) — Morse code over qubits
 - [`quantum_radio/`](#quantum_radio) — sparse listening circuit swept across qubit counts, rendered
   live as CRT phosphor or a topographic map, or plotted as a topographic PNG
-- [`quantum_gravity/`](#quantum_gravity) — emergent bulk geometry from a toy HaPPY code
 - [`path_visualizer/`](#path_visualizer) — Feynman path-integral field with a learned world model
 
 ## Prerequisites
 
 - **Python 3.10+** — for `quantum_encrypt.py`, `quantum_morse/`, `quantum_radio/`, and the
-  backends of `quantum_gravity/` and `path_visualizer/`.
-- **Node.js 18+ with npm** — needed for the frontends of `quantum_gravity/` and `path_visualizer/`;
+  backend of `path_visualizer/`.
+- **Node.js 18+ with npm** — needed for the frontend of `path_visualizer/`;
   the plain Python scripts don't touch it.
 
 ## Setup
@@ -43,22 +45,20 @@ python3 -m venv .venv
 ./.venv/bin/pip install -r requirements.txt
 ```
 
-`quantum_gravity/` and `path_visualizer/` are self-contained and don't use this venv — each has
-its own `run.sh` that creates its own backend venv and installs its own frontend dependencies on
-first run, as described in their sections below.
+`path_visualizer/` is self-contained and doesn't use this venv — it has its own `run.sh` that
+creates its own backend venv and installs its own frontend dependencies on first run, as described
+in its section below.
 
 ## Linting
 
 [`ruff`](https://docs.astral.sh/ruff/) covers every Python file in the repo from one config
-(`pyproject.toml`); each of the two React apps (`quantum_gravity/frontend/`,
-`path_visualizer/frontend/`) has its own ESLint flat config, since they're independent npm
-projects with no shared workspace:
+(`pyproject.toml`); the React app (`path_visualizer/frontend/`) has its own ESLint flat config:
 
 ```bash
 ./.venv/bin/pip install -r requirements-dev.txt
 ./.venv/bin/ruff check .
 
-cd quantum_gravity/frontend && npm run lint        # and the same in path_visualizer/frontend
+cd path_visualizer/frontend && npm run lint
 ```
 
 `.github/workflows/lint.yml` runs both on every push and pull request.
@@ -270,28 +270,6 @@ how that signal is *painted* differs between modes. No contour lines in the live
 needs marching squares over every frame, real implementation work matplotlib's `contour()` gives
 for free — so above 8 qubits (matching the static PNG's cutoff) it's colormap and hillshade only.
 
-## `quantum_gravity/`
-
-A full-stack toy demo of emergent bulk geometry from boundary entanglement, loosely inspired by
-the HaPPY code (a holographic quantum error-correcting code from the AdS/CFT correspondence).
-Six "boundary" qubits sit in a ring; a [Qiskit](https://www.ibm.com/quantum/qiskit) circuit
-entangles adjacent pairs by a tunable amount, and real von Neumann entanglement entropies
-(computed via partial trace, not approximated) are used to derive a deformable interior "bulk"
-geometry — more entanglement pushes the bulk outward toward the boundary, echoing the direction
-the Ryu-Takayanagi formula relates entropy to minimal-surface area; weak entanglement leaves it
-collapsed toward the center.
-A FastAPI backend exposes the geometry (and a classical random-graph baseline for contrast) as
-JSON; a React + D3 frontend renders it live, with sliders to tune entanglement strength per edge
-and a toggle to compare the quantum-derived geometry against the classical baseline.
-
-```bash
-./quantum_gravity/run.sh
-```
-
-Then open the URL Vite prints (typically http://localhost:5173). This single command creates a
-Python virtualenv and installs backend dependencies if needed, installs frontend dependencies if
-needed, and starts both the FastAPI backend and the Vite dev server.
-
 ## `path_visualizer/`
 
 A toy Feynman path-integral simulator, rendered as a live interference field between two
@@ -313,7 +291,8 @@ they cancel out even though some path did go through that spot. What looks like 
 trajectory at the classical extreme is just what's left once only the near-straight-line paths
 still agree with each other. (This is superposition over one particle's histories, not
 entanglement — entanglement needs two or more separate quantum systems correlated with each
-other, which is a different phenomenon demonstrated instead in `quantum_gravity/` above.)
+other, which is a different phenomenon demonstrated instead in
+[QuantumGravity](https://github.com/otisranson/QuantumGravity).)
 
 A second endpoint serves a small PyTorch network trained to predict the same field directly from
 `(start, end, hbar)`, without ever running the simulator — the same basic idea behind "world
@@ -327,7 +306,8 @@ smooths over what it wasn't given enough capacity or data to memorize exactly.
 ./path_visualizer/run.sh
 ```
 
-Same single-command setup as `quantum_gravity/` — this one also trains the world model on its
+This single command creates a Python virtualenv, installs backend and frontend dependencies if
+needed, and starts both the FastAPI backend and the Vite dev server. It also trains the world model on its
 very first run (a few hundred quick examples generated from the real simulator, ~15-30 seconds on
 CPU) before it starts serving; later runs just load the cached model and start immediately. Once
 it's running, open http://localhost:5173 (the same URL Vite prints in the terminal) and try:
